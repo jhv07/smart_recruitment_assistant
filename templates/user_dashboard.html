@@ -1,0 +1,382 @@
+{% extends "layout.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 0;
+        margin: -20px -15px 0;
+    }
+
+    .welcome-banner {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .welcome-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        opacity: 0.1;
+        border-radius: 50%;
+    }
+
+    .welcome-banner h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .welcome-banner p {
+        color: #6b7280;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        height: 100%;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .dashboard-card .card-header {
+        background: transparent;
+        border: none;
+        padding: 0 0 20px 0;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #f3f4f6;
+    }
+
+    .dashboard-card .card-header h3 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .dashboard-card .card-header h3 i {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        margin-right: 12px;
+        font-size: 1.2rem;
+    }
+
+    .feature-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        transition: transform 0.3s ease;
+        height: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+    }
+
+    .feature-card i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    .feature-card h4 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .feature-card p {
+        opacity: 0.9;
+        margin-bottom: 20px;
+    }
+
+    .btn-custom {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-custom:hover {
+        background: #f8f9fa;
+        color: #667eea;
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .quick-link-item {
+        padding: 15px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        margin-bottom: 10px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+    }
+
+    .quick-link-item:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        transform: translateX(5px);
+        border-color: transparent;
+    }
+
+    .quick-link-item:hover a {
+        color: white !important;
+    }
+
+    .quick-link-item a {
+        text-decoration: none;
+        color: #374151;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        transition: color 0.3s ease;
+    }
+
+    .quick-link-item a i {
+        margin-right: 12px;
+        font-size: 1.2rem;
+        width: 30px;
+        text-align: center;
+    }
+
+    .progress-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 15px;
+        padding: 30px;
+        border: none;
+    }
+
+    .progress-bar-custom {
+        height: 30px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .stat-box {
+        text-align: center;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-box:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-box h3 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .stat-box p {
+        color: #6b7280;
+        font-size: 1rem;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .action-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 35px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+        color: white;
+    }
+
+    .action-btn i {
+        margin-right: 10px;
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="container">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <h2>Welcome back, {{ session.user.email.split('@')[0].title() }}! 👋</h2>
+            <p>Ready to take your career to the next level? Let's get started!</p>
+        </div>
+
+        <div class="row">
+            <!-- Main Feature Card -->
+            <div class="col-md-8 mb-4">
+                <div class="feature-card">
+                    <i class="fas fa-file-invoice"></i>
+                    <h4>AI-Powered Resume Builder</h4>
+                    <p>Create a professional resume in minutes with our intelligent resume builder. Get personalized suggestions, modern templates, and expert tips to make your resume stand out from the crowd.</p>
+                    <a href="{{ url_for('resume_builder') }}" class="btn-custom">
+                        <i class="fas fa-edit mr-2"></i>Start Building Your Resume
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links Sidebar -->
+            <div class="col-md-4 mb-4">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-link"></i>Quick Links</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="quick-link-item">
+                            <a href="{{ url_for('resume_builder') }}">
+                                <i class="fas fa-file-alt"></i>Resume Builder
+                            </a>
+                        </div>
+                        <div class="quick-link-item">
+                            <a href="{{ url_for('faq') }}">
+                                <i class="fas fa-question-circle"></i>FAQ & Help
+                            </a>
+                        </div>
+                        <div class="quick-link-item">
+                            <a href="{{ url_for('applications') }}">
+                                <i class="fas fa-briefcase"></i>My Applications
+                            </a>
+                        </div>
+                        <div class="quick-link-item">
+                            <a href="{{ url_for('notifications') }}">
+                                <i class="fas fa-bell"></i>Notifications
+                            </a>
+                        </div>
+                        <div class="quick-link-item">
+                            <a href="{{ url_for('settings') }}">
+                                <i class="fas fa-cog"></i>Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Progress Section -->
+        <div class="row">
+            <div class="col-md-12 mb-4">
+                <div class="dashboard-card progress-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i>Your Profile Completion</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress mb-3" style="height: 30px; border-radius: 15px; background: #e5e7eb;">
+                            <div class="progress-bar progress-bar-custom" role="progressbar" style="width: 60%;" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
+                                60% Complete
+                            </div>
+                        </div>
+                        <p style="color: #6b7280; font-size: 1.05rem; margin-bottom: 20px;">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Complete your profile to increase your chances of getting noticed by recruiters!
+                        </p>
+                        <a href="{{ url_for('resume_builder') }}" class="action-btn">
+                            <i class="fas fa-user-edit"></i>Complete Your Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="stat-box">
+                    <h3>0</h3>
+                    <p><i class="fas fa-briefcase mr-2"></i>Applications Sent</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-box">
+                    <h3>0</h3>
+                    <p><i class="fas fa-eye mr-2"></i>Profile Views</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-box">
+                    <h3>0</h3>
+                    <p><i class="fas fa-calendar-check mr-2"></i>Interviews Scheduled</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lightbulb"></i>Pro Tips for Job Seekers</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul style="line-height: 2; color: #4b5563; font-size: 1.05rem;">
+                            <li><i class="fas fa-check-circle mr-2" style="color: #667eea;"></i>Keep your resume updated with your latest skills and experiences</li>
+                            <li><i class="fas fa-check-circle mr-2" style="color: #667eea;"></i>Tailor your resume for each job application</li>
+                            <li><i class="fas fa-check-circle mr-2" style="color: #667eea;"></i>Use action verbs to describe your achievements</li>
+                            <li><i class="fas fa-check-circle mr-2" style="color: #667eea;"></i>Highlight measurable results and impact</li>
+                            <li><i class="fas fa-check-circle mr-2" style="color: #667eea;"></i>Check the FAQ section for common questions</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "layout.html" %}
+
+{% block title %}Interview Scheduler{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Schedule Interview Form -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header text-center">
+                <h2><i class="fas fa-calendar-plus mr-2"></i>Schedule Interview</h2>
+            </div>
+            <div class="card-body">
+                <form id="scheduleForm" method="POST" action="/schedule_interview">
+                    <div class="form-group">
+                        <label for="candidate_name"><i class="fas fa-user mr-2"></i>Candidate Name</label>
+                        <input type="text" class="form-control" id="candidate_name" name="candidate_name" required placeholder="Enter candidate name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="candidate_email"><i class="fas fa-envelope mr-2"></i>Candidate Email</label>
+                        <input type="email" class="form-control" id="candidate_email" name="candidate_email" required placeholder="candidate@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="position"><i class="fas fa-briefcase mr-2"></i>Position</label>
+                        <input type="text" class="form-control" id="position" name="position" required placeholder="e.g., Software Engineer">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interview_date"><i class="fas fa-calendar mr-2"></i>Interview Date</label>
+                        <input type="date" class="form-control" id="interview_date" name="interview_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interview_time"><i class="fas fa-clock mr-2"></i>Interview Time</label>
+                        <input type="time" class="form-control" id="interview_time" name="interview_time" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interview_mode"><i class="fas fa-video mr-2"></i>Interview Mode</label>
+                        <select class="form-control" id="interview_mode" name="interview_mode" required>
+                            <option value="">Select Mode</option>
+                            <option value="In-Person">In-Person</option>
+                            <option value="Virtual">Virtual (Video Call)</option>
+                            <option value="Phone">Phone Call</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="meeting_link"><i class="fas fa-link mr-2"></i>Meeting Link (Optional)</label>
+                        <input type="url" class="form-control" id="meeting_link" name="meeting_link" placeholder="https://meet.google.com/xxx">
+                        <small class="form-text text-muted">Add Zoom, Google Meet, or Teams link for virtual interviews</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes"><i class="fas fa-sticky-note mr-2"></i>Additional Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any special instructions or requirements..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block mt-3">
+                        <i class="fas fa-paper-plane mr-2"></i>Schedule & Send Invitation
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheduled Interviews List -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list-alt mr-2"></i>Upcoming Interviews</h3>
+            </div>
+            <div class="card-body">
+                {% if interviews %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Position</th>
+                                    <th>Date & Time</th>
+                                    <th>Mode</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for interview in interviews %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ interview.candidate_name }}</strong><br>
+                                        <small class="text-muted">{{ interview.candidate_email }}</small>
+                                    </td>
+                                    <td>{{ interview.position }}</td>
+                                    <td>
+                                        <i class="fas fa-calendar-day"></i> {{ interview.interview_date }}<br>
+                                        <i class="fas fa-clock"></i> {{ interview.interview_time }}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-info">{{ interview.interview_mode }}</span>
+                                        {% if interview.meeting_link %}
+                                        <br><a href="{{ interview.meeting_link }}" target="_blank" class="badge badge-success mt-1">Join</a>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick="editInterview({{ interview.id }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form method="POST" action="/cancel_interview" style="display:inline;">
+                                            <input type="hidden" name="id" value="{{ interview.id }}">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to cancel this interview?')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle fa-3x mb-3"></i>
+                        <h5>No Interviews Scheduled Yet</h5>
+                        <p>Use the form on the left to schedule your first interview!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-primary">{{ total_interviews or 0 }}</h3>
+                        <p class="mb-0">Total Scheduled</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-success">{{ today_interviews or 0 }}</h3>
+                        <p class="mb-0">Today</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-warning">{{ upcoming_interviews or 0 }}</h3>
+                        <p class="mb-0">This Week</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Set minimum date to today
+    document.getElementById('interview_date').min = new Date().toISOString().split('T')[0];
+
+    function editInterview(id) {
+        alert('Edit functionality coming soon!');
+    }
+</script>
+{% endblock %}

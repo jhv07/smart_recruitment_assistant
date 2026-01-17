@@ -1,0 +1,253 @@
+{% extends "layout.html" %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<style>
+    .applications-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .applications-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .filter-bar {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .filter-bar select {
+        padding: 10px 15px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .application-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-left: 4px solid #667eea;
+    }
+
+    .application-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .application-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 15px;
+    }
+
+    .application-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .company-name {
+        color: #6b7280;
+        font-size: 1.1rem;
+        margin: 5px 0 10px 0;
+    }
+
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-reviewing {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-shortlisted {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .application-meta {
+        display: flex;
+        gap: 20px;
+        color: #6b7280;
+        font-size: 0.95rem;
+        margin-top: 15px;
+    }
+
+    .application-meta i {
+        margin-right: 5px;
+    }
+
+    .application-actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-action {
+        padding: 8px 20px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-view:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-withdraw {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .btn-withdraw:hover {
+        background: #fecaca;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .empty-state i {
+        font-size: 5rem;
+        color: #e5e7eb;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        color: #6b7280;
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="applications-header">
+    <h1><i class="fas fa-briefcase mr-3"></i>My Applications</h1>
+    <p class="mb-0" style="font-size: 1.1rem; opacity: 0.9;">Track all your job applications in one place</p>
+</div>
+
+<div class="filter-bar">
+    <div class="row align-items-center">
+        <div class="col-md-3">
+            <label for="statusFilter" class="font-weight-bold">Filter by Status:</label>
+            <select id="statusFilter" class="form-control">
+                <option value="all">All Applications</option>
+                <option value="pending">Pending</option>
+                <option value="reviewing">Under Review</option>
+                <option value="shortlisted">Shortlisted</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="dateFilter" class="font-weight-bold">Sort by:</label>
+            <select id="dateFilter" class="form-control">
+                <option value="recent">Most Recent</option>
+                <option value="oldest">Oldest First</option>
+            </select>
+        </div>
+        <div class="col-md-6 text-right">
+            <p class="mb-0 mt-4"><strong>Total Applications:</strong> <span class="text-primary">0</span></p>
+        </div>
+    </div>
+</div>
+
+<!-- Empty State (shown when no applications) -->
+<div class="empty-state">
+    <i class="fas fa-inbox"></i>
+    <h3>No Applications Yet</h3>
+    <p style="color: #9ca3af; font-size: 1.1rem;">Start applying to jobs and track your applications here</p>
+    <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary mt-3">
+        <i class="fas fa-home mr-2"></i>Go to Dashboard
+    </a>
+</div>
+
+<!-- Sample Application Cards (uncomment when you have actual data) -->
+<!--
+<div class="application-card">
+    <div class="application-header">
+        <div>
+            <h3 class="application-title">Senior Software Engineer</h3>
+            <p class="company-name"><i class="fas fa-building mr-2"></i>Google Inc.</p>
+        </div>
+        <span class="status-badge status-reviewing">Under Review</span>
+    </div>
+
+    <p style="color: #6b7280;">Full-stack development position focusing on React and Node.js. Working with international teams on cutting-edge projects.</p>
+
+    <div class="application-meta">
+        <span><i class="fas fa-calendar"></i>Applied: Oct 15, 2025</span>
+        <span><i class="fas fa-map-marker-alt"></i>Hyderabad, India</span>
+        <span><i class="fas fa-briefcase"></i>Full-time</span>
+    </div>
+
+    <div class="application-actions">
+        <button class="btn-action btn-view">
+            <i class="fas fa-eye mr-2"></i>View Details
+        </button>
+        <button class="btn-action btn-withdraw">
+            <i class="fas fa-times mr-2"></i>Withdraw Application
+        </button>
+    </div>
+</div>
+-->
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Filter functionality
+    document.getElementById('statusFilter').addEventListener('change', function() {
+        const selectedStatus = this.value;
+        // Add filtering logic here when you have actual applications
+        console.log('Filtering by status:', selectedStatus);
+    });
+
+    document.getElementById('dateFilter').addEventListener('change', function() {
+        const selectedSort = this.value;
+        // Add sorting logic here when you have actual applications
+        console.log('Sorting by:', selectedSort);
+    });
+</script>
+{% endblock %}

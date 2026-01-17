@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+
+{% block title %}FAQ{% endblock %}
+
+{% block content %}
+<style>
+  .faq-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 3rem;
+    color: #6c4fff;
+    margin-bottom: 10px;
+  }
+
+  p.subtitle {
+    text-align: center;
+    color: #555;
+    margin-bottom: 40px;
+  }
+
+  h2.category {
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+    color: #111;
+  }
+
+  .faq-item {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .faq-question {
+    padding: 15px 20px;
+    cursor: pointer;
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.3s;
+  }
+
+  .faq-question:hover {
+    background: #f5f5f5;
+  }
+
+  .faq-answer {
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    color: #555;
+    background: #fafafa;
+    line-height: 1.6;
+  }
+
+  .faq-answer.open {
+    padding: 15px 20px;
+    max-height: 500px;
+  }
+
+  .arrow {
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+  }
+
+  .arrow.open {
+    transform: rotate(180deg);
+  }
+
+  .faq-category {
+    margin-bottom: 40px;
+  }
+</style>
+
+<div class="faq-container">
+  <h1>Frequently Asked Questions</h1>
+  <p class="subtitle">Find answers to common questions about our services, pricing, and features</p>
+
+  <!-- General -->
+  <div class="faq-category">
+    <h2 class="category">General</h2>
+    <div class="faq-item">
+      <div class="faq-question">How is this system different from traditional job portals? <span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">Unlike traditional portals, it uses AI to match your skills and experience with the most relevant job opportunities automatically.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How do I get started? <span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">Sign up for an account, complete your profile, and follow our guided onboarding process. Tutorial videos and documentation help you get started quickly.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Do I need to pay to use the platform?<span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">No, creating a profile and applying for jobs is completely free for candidates.</div>
+    </div>
+  </div>
+
+  <!-- Application & Profile -->
+  <div class="faq-category">
+    <h2 class="category">Application & Profile</h2>
+    <div class="faq-item">
+      <div class="faq-question">How do I create an account? <span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">You can sign up using your email and complete your profile with your resume, skills, and experience.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Can I update my resume after submitting it?<span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">Yes, the system allows you to upload an updated resume anytime. It will be used for matching with current and future job openings.</div>
+    </div>
+  </div>
+
+  <!-- Job Application Process -->
+  <div class="faq-category">
+    <h2 class="category">Job Application Process</h2>
+    <div class="faq-item">
+      <div class="faq-question">Can I apply to multiple jobs at once? <span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">Yes, you can apply to multiple roles directly through the platform.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How will I know if I am shortlisted?<span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">The system sends real-time notifications via email when you are shortlisted or contacted by a recruiter.</div>
+    </div>
+  </div>
+
+  <!-- Technical & Support -->
+  <div class="faq-category">
+    <h2 class="category">Technical & Support</h2>
+    <div class="faq-item">
+      <div class="faq-question">What file formats are accepted for resumes?<span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">You can upload resumes in PDF, DOC, TXT or DOCX formats.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Who can I contact if I face issues with the platform?<span class="arrow">&#9662;</span></div>
+      <div class="faq-answer">You can reach out to the support team through the "Contact Us" section or chat support on the platform.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const questions = document.querySelectorAll('.faq-question');
+
+  questions.forEach(q => {
+    q.addEventListener('click', () => {
+      const answer = q.nextElementSibling;
+      const arrow = q.querySelector('.arrow');
+
+      answer.classList.toggle('open');
+      arrow.classList.toggle('open');
+
+      questions.forEach(other => {
+        if (other !== q) {
+          other.nextElementSibling.classList.remove('open');
+          other.querySelector('.arrow').classList.remove('open');
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

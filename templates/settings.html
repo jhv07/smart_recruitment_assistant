@@ -1,0 +1,475 @@
+{% extends "layout.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<style>
+    .settings-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .settings-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .settings-container {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 30px;
+    }
+
+    .settings-sidebar {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        height: fit-content;
+    }
+
+    .settings-tab {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .settings-tab:hover {
+        background: #f3f4f6;
+        color: #667eea;
+    }
+
+    .settings-tab.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .settings-tab i {
+        margin-right: 12px;
+        width: 20px;
+        text-align: center;
+    }
+
+    .settings-content {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .settings-section {
+        display: none;
+    }
+
+    .settings-section.active {
+        display: block;
+    }
+
+    .settings-section h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 10px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 30px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #cbd5e1;
+        transition: 0.4s;
+        border-radius: 30px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(30px);
+    }
+
+    .notification-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+    }
+
+    .help-text {
+        font-size: 0.9rem;
+        color: #9ca3af;
+        margin-top: 5px;
+    }
+
+    @media (max-width: 768px) {
+        .settings-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="settings-header">
+    <h1><i class="fas fa-cog mr-3"></i>Settings</h1>
+    <p class="mb-0" style="font-size: 1.1rem; opacity: 0.9;">Manage your account preferences and settings</p>
+</div>
+
+<div class="settings-container">
+    <!-- Sidebar -->
+    <div class="settings-sidebar">
+        <div class="settings-tab active" data-tab="profile">
+            <i class="fas fa-user"></i>Profile
+        </div>
+        <div class="settings-tab" data-tab="account">
+            <i class="fas fa-shield-alt"></i>Account
+        </div>
+        <div class="settings-tab" data-tab="notifications">
+            <i class="fas fa-bell"></i>Notifications
+        </div>
+        <div class="settings-tab" data-tab="privacy">
+            <i class="fas fa-lock"></i>Privacy
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="settings-content">
+        <!-- Profile Settings -->
+        <div class="settings-section active" id="profile">
+            <h2>Profile Settings</h2>
+            <form method="POST" action="{{ url_for('update_settings') }}">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="fullname" value="{{ session.user.email.split('@')[0].title() }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ session.user.email }}" required>
+                    <p class="help-text">This is your login email and cannot be changed</p>
+                    </div>
+
+                <div class="form-group">
+                    <label>Bio</label>
+                    <textarea name="bio" rows="4" placeholder="Tell us about yourself..."></textarea>
+                    <p class="help-text">A short description about yourself</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Language</label>
+                    <select name="language">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="ja">Japanese</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save mr-2"></i>Save Changes
+                </button>
+            </form>
+        </div>
+
+        <!-- Account Settings -->
+        <div class="settings-section" id="account">
+            <h2>Account Settings</h2>
+            <form method="POST" action="{{ url_for('update_password') }}">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" name="current_password" placeholder="Enter current password" required>
+                </div>
+
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" placeholder="Enter new password" required>
+                    <p class="help-text">Must be at least 8 characters long</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="confirm_password" placeholder="Confirm new password" required>
+                </div>
+
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-key mr-2"></i>Update Password
+                </button>
+            </form>
+
+            <hr style="margin: 40px 0; border: none; border-top: 2px solid #e5e7eb;">
+
+            <h3 style="color: #ef4444; font-size: 1.5rem; margin-bottom: 15px;">Danger Zone</h3>
+            <p style="color: #6b7280; margin-bottom: 20px;">Once you delete your account, there is no going back. Please be certain.</p>
+            <button class="btn-danger" onclick="confirmDelete()">
+                <i class="fas fa-trash-alt mr-2"></i>Delete Account
+            </button>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="settings-section" id="notifications">
+            <h2>Notification Settings</h2>
+            <form method="POST" action="{{ url_for('update_notifications') }}">
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Email Notifications</strong>
+                        <p class="help-text" style="margin: 0;">Receive email updates about your account</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="email_notifications" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Task Reminders</strong>
+                        <p class="help-text" style="margin: 0;">Get reminded about upcoming tasks</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="task_reminders" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Weekly Summary</strong>
+                        <p class="help-text" style="margin: 0;">Receive a weekly summary of your tasks</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="weekly_summary" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Marketing Emails</strong>
+                        <p class="help-text" style="margin: 0;">Receive news and updates about new features</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="marketing_emails">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-save" style="margin-top: 30px;">
+                    <i class="fas fa-save mr-2"></i>Save Preferences
+                </button>
+            </form>
+        </div>
+
+        <!-- Privacy Settings -->
+        <div class="settings-section" id="privacy">
+            <h2>Privacy Settings</h2>
+            <form method="POST" action="{{ url_for('update_privacy') }}">
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Profile Visibility</strong>
+                        <p class="help-text" style="margin: 0;">Make your profile visible to other users</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="profile_visibility" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Show Email</strong>
+                        <p class="help-text" style="margin: 0;">Display your email address on your profile</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="show_email">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Task Activity</strong>
+                        <p class="help-text" style="margin: 0;">Share your task completion activity</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="task_activity" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong style="color: #1f2937;">Data Collection</strong>
+                        <p class="help-text" style="margin: 0;">Allow us to collect usage data to improve the app</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="data_collection" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-save" style="margin-top: 30px;">
+                    <i class="fas fa-save mr-2"></i>Save Settings
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab switching functionality
+    document.querySelectorAll('.settings-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active class from all tabs and sections
+            document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+
+            // Add active class to clicked tab
+            this.classList.add('active');
+
+            // Show corresponding section
+            const tabName = this.getAttribute('data-tab');
+            document.getElementById(tabName).classList.add('active');
+        });
+    });
+
+    // Confirm delete account
+    function confirmDelete() {
+        if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+            if (confirm('This will permanently delete all your data. Are you absolutely sure?')) {
+                // Submit delete request
+                window.location.href = "{{ url_for('delete_account') }}";
+            }
+        }
+    }
+
+    // Form validation for password change
+    const passwordForm = document.querySelector('#account form');
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', function(e) {
+            const newPassword = document.querySelector('input[name="new_password"]').value;
+            const confirmPassword = document.querySelector('input[name="confirm_password"]').value;
+
+            if (newPassword !== confirmPassword) {
+                e.preventDefault();
+                alert('New passwords do not match!');
+                return false;
+            }
+
+            if (newPassword.length < 8) {
+                e.preventDefault();
+                alert('Password must be at least 8 characters long!');
+                return false;
+            }
+        });
+    }
+</script>
+{% endblock %}
